@@ -1,152 +1,120 @@
-# Toast — Web
+# Toast
 
-The Toast front end: the marketing site, authentication, the operator dashboard,
-and the public guest-ordering storefront.
+The whole platform in one repository: the web app, the API server, and the
+database. Multi-tenant — every business is an organisation with its own
+locations, staff, menus and sales, and a person only ever sees the locations
+they have been granted access to.
 
-Built with **Next.js 15 (App Router) + TypeScript + Tailwind CSS v4 + SWR + Recharts**.
+```
+toast/
+  apps/
+    web/          Next.js 15 — marketing site, auth, operator dashboard, guest ordering
+    server/       Express + TypeScript — the API
+  packages/
+    database/     Prisma schema, migrations, seed, and the shared client
+  docker-compose.yml
+```
 
-Talks to the [Toast API](https://github.com/CultureReset/API).
+The database is its own package on purpose: it is the only code that talks to
+PostgreSQL. Application code imports `@toast/database` and never reaches for
+`@prisma/client` directly, so there is exactly one connection pool and the
+storage layer stays swappable.
 
 ---
 
 ## Quick start
 
 ```bash
-cp .env.example .env.local     # point NEXT_PUBLIC_API_URL at the API
-npm install
-npm run dev                    # http://localhost:3000
+cp apps/server/.env.example apps/server/.env      # set DATABASE_URL and the JWT secrets
+cp apps/server/.env packages/database/.env        # Prisma reads DATABASE_URL from here
+cp apps/web/.env.example apps/web/.env.local      # point NEXT_PUBLIC_API_URL at the server
+
+npm run db:up        # PostgreSQL 16 on :5432 via Docker
+npm run setup        # install, generate the Prisma client, build the database package
+npm run db:migrate   # create the schema
+npm run db:seed      # demo business with 90 days of orders
+
+npm run dev          # web on :3000, server on :4000
 ```
 
-The API must be running first (default `http://localhost:4000/api/v1`).
+### Demo accounts
 
-Sign in with the seeded demo account — the login screen has a one-click button
-for it:
+| Email | Password | Role |
+|---|---|---|
+| `owner@harborandvine.com` | `Toast1234` | Owner |
+| `maya@harborandvine.com` | `Toast1234` | Admin |
+| `andre@harborandvine.com` | `Toast1234` | Manager |
+| `priya@harborandvine.com` | `Toast1234` | Server |
+| `nour@harborandvine.com` | `Toast1234` | Kitchen |
 
-```
-owner@harborandvine.com / Toast1234
-```
+POS quick-login PINs: `1111` (owner), `1234` (Maya), `3456` (Priya).
 
 ---
 
-## What's in here
-
-### Marketing site — `src/app/(marketing)`
-
-| Route | Page |
-|---|---|
-| `/` | Home — hero, products, segments, testimonials, pricing teaser |
-| `/products/[slug]` | POS · Online Ordering · Payments · Payroll · Marketing · Reporting |
-| `/restaurant-types/[slug]` | Full service · Quick service · Café · Bar · Pizza · Fine dining |
-| `/pricing` | Three tiers plus FAQ |
-| `/why-toast`, `/resources` | Positioning and guides |
-| `/demo` | Demo request form — posts to `/leads` |
-| `/privacy`, `/terms` | Legal templates |
-
-Product and segment pages are generated from `src/lib/content.ts` and
-prerendered at build time.
-
-### Auth — `src/app/(auth)`
-
-`/login` (with PIN-free email sign-in), `/signup` (two-step, creates the
-organization, location and a starter menu), `/forgot-password`,
-`/reset-password`.
-
-### Dashboard — `src/app/(dashboard)/dashboard`
-
-| Route | What it does |
-|---|---|
-| `/dashboard` | Live overview — sales, orders, average check, tips, trend, best sellers, open checks |
-| `/orders` | Filterable order list, detail drawer, void lines, apply discounts, take payment |
-| `/kitchen` | Kitchen display — ticket cards banded by age, advance through prep states |
-| `/floor` | Floor plan by section with the open check on each table |
-| `/menus` | Menus, groups, items, modifier groups; 86 an item in one click |
-| `/team` | Staff CRUD with roles, hourly rates and POS PINs, plus the time clock |
-| `/customers` | Guest CRM — history, loyalty, marketing opt-in |
-| `/inventory` | Stock levels, counts, vendors |
-| `/reports` | Sales, product mix, labor, servers, channels |
-| `/payments` | Every tender with tips and refunds |
-| `/marketing` | Campaigns, audiences, gift cards |
-| `/devices` | Terminals, KDS, printers |
-| `/settings` | Location, hours, tax, discounts, online ordering, your profile |
-
-### Guest ordering — `src/app/order/[slug]`
-
-Public, no login. Live menu, item customization with required/optional modifier
-groups, cart, and checkout for pickup, delivery or curbside. The total shown is
-quoted from the server so tax is exact — the guest is never charged a different
-number than the one on the button.
-
----
-
-## Architecture
+## Multi-tenancy
 
 ```
-src/
-  app/
-    (marketing)/     Public site, its own header/footer layout
-    (auth)/          Split-screen auth layout
-    (dashboard)/     Protected shell with sidebar + location switcher
-    order/[slug]/    Public storefront
-  components/
-    ui/              Buttons, fields, modal, table, badges, toasts, icons
-    marketing/       Header, footer, logo, section primitives
-    dashboard/       Shell, stat tiles, range picker, charts
-  lib/
-    api.ts           Fetch client with token refresh
-    session.tsx      Auth context and role gating
-    types.ts         Shared API types
-    utils.ts         Money, date and string formatting
-    content.ts       Marketing page copy
+Organisation  ─┬─ Restaurant (location) ─┬─ Menus, floor plan, taxes, orders, staff schedule
+               │                         └─ Membership (user + role at this location)
+               ├─ Restaurant (location) …
+               ├─ Guests, gift cards, loyalty  ← shared across the whole organisation
+               └─ Users
 ```
 
-### Auth
+Every request that touches location data passes through `resolveRestaurant`,
+which resolves the active location from the route, the `X-Restaurant-Id` header
+or the caller's sole membership — and **verifies membership before any query
+runs**. Handlers then scope on `req.restaurantId`. One business can never read
+another's data, and the header is a convenience rather than a trust boundary.
 
-Access tokens live in memory with a `localStorage` mirror so a reload keeps you
-signed in. On a 401 the client refreshes once and replays the request;
-concurrent 401s collapse into a single refresh. `<SessionProvider>` restores the
-session on first paint, and the dashboard shell redirects to `/login?next=…`
-when there is no session.
-
-### Multi-location
-
-The location switcher writes the active restaurant to storage; every request
-carries it as `X-Restaurant-Id`. The server still verifies membership, so the
-header is a convenience, not a trust boundary.
-
-### Roles
-
-`useCan('MANAGER')` mirrors the server's role ranking, so the UI hides actions
-the API would reject rather than showing a button that fails.
-
-### Charts
-
-Palette validated for the colorblind-safe checks (lightness band, chroma floor,
-CVD separation, normal-vision floor, contrast). Single-measure charts use one
-hue — color encodes magnitude, not identity — with direct value labels, thin
-marks, recessive grids and a hover tooltip on every series.
-
-Report date ranges snap to day boundaries. That is not cosmetic: the range
-string is an SWR cache key, and a `to` of "right now" would change on every
-render and restart the request forever.
+Roles rank `OWNER > ADMIN > MANAGER > {SERVER, BARTENDER, CASHIER} > KITCHEN >
+READ_ONLY`. The web app mirrors the same ranking so it hides actions the API
+would reject.
 
 ---
 
 ## Scripts
 
-| Command | Purpose |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Dev server on :3000 |
-| `npm run build` / `start` | Production build and serve |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | ESLint |
+| `npm run setup` | Install, generate the Prisma client, build the database package |
+| `npm run dev` | Run web and server together |
+| `npm run dev:web` / `dev:server` | Run one of them |
+| `npm run build` | Build database → server → web, in order |
+| `npm run typecheck` | Typecheck every workspace |
+| `npm test` | Run every workspace's tests |
+| `npm run db:up` / `db:down` | Start and stop PostgreSQL |
+| `npm run db:migrate` | Create and apply a migration |
+| `npm run db:seed` | Seed demo data |
+| `npm run db:reset` | Drop, re-migrate, re-seed |
+| `npm run db:studio` | Browse the data |
 
 ---
 
-## Notes before launch
+## Where things live
 
-- Swap the placeholder logo and wordmark in `src/components/marketing/Logo.tsx`
-  and the marketing copy in `src/lib/content.ts` for your own brand and claims —
-  the statistics on the marketing pages are illustrative.
-- Have counsel review `/privacy` and `/terms`; they ship as templates.
-- Card entry at guest checkout is a placeholder — wire a real payment element in
-  before taking cards.
+| Looking for | Path |
+|---|---|
+| Marketing site | `apps/web/src/app/(marketing)` |
+| Login, signup, password reset | `apps/web/src/app/(auth)` |
+| Operator dashboard | `apps/web/src/app/(dashboard)/dashboard` |
+| Guest ordering page | `apps/web/src/app/order/[slug]` |
+| UI kit | `apps/web/src/components/ui` |
+| API routes | `apps/server/src/modules/<domain>` |
+| Auth, RBAC, tenancy | `apps/server/src/middleware` |
+| Order pricing engine | `apps/server/src/modules/orders/order.service.ts` |
+| Schema | `packages/database/prisma/schema.prisma` |
+| Seed and starter menus | `packages/database/prisma/seed.ts`, `packages/database/src/starter-config.ts` |
+
+---
+
+## Before going live
+
+1. Set real `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` — the server refuses to
+   boot without them when `NODE_ENV=production`.
+2. Set `CORS_ORIGINS` to your web origin.
+3. Run `npm run db:deploy`, not `db:migrate`.
+4. Card payments are recorded as ledger entries, not authorisations. Wire a real
+   gateway into `apps/server/src/modules/payments` and the guest checkout.
+5. Password-reset tokens are generated and stored but not emailed — connect a
+   mail transport in `apps/server/src/modules/auth/auth.service.ts`.

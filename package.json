@@ -1,32 +1,28 @@
 {
-  "name": "@culturereset/toast-web",
+  "name": "toast",
   "version": "1.0.0",
   "private": true,
-  "description": "Toast — marketing site, guest ordering, and the restaurant operator dashboard.",
+  "description": "Toast — restaurant management platform. Web app, API server and database in one repository.",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=20" },
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
-    "start": "next start -p 3000",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "clsx": "^2.1.1",
-    "next": "15.5.24",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "recharts": "^2.15.0",
-    "swr": "^2.2.5",
-    "tailwind-merge": "^2.6.0"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.0.0",
-    "@types/node": "^22.10.5",
-    "@types/react": "^19.0.7",
-    "@types/react-dom": "^19.0.3",
-    "eslint": "^9.18.0",
-    "eslint-config-next": "15.5.24",
-    "tailwindcss": "^4.0.0",
-    "typescript": "^5.7.3"
+    "setup": "npm install && npm run db:generate && npm run build:db",
+    "dev": "npm run dev --workspaces --if-present",
+    "dev:web": "npm run dev -w @toast/web",
+    "dev:server": "npm run dev -w @toast/server",
+    "build:db": "npm run build -w @toast/database",
+    "build": "npm run build:db && npm run build -w @toast/server && npm run build -w @toast/web",
+    "start": "npm run start -w @toast/server & npm run start -w @toast/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run generate -w @toast/database",
+    "db:migrate": "npm run migrate -w @toast/database",
+    "db:deploy": "npm run deploy -w @toast/database",
+    "db:seed": "npm run seed -w @toast/database",
+    "db:reset": "npm run reset -w @toast/database",
+    "db:studio": "npm run studio -w @toast/database",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
   }
 }
