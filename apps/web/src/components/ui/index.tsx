@@ -323,14 +323,14 @@ export function Modal({
   const widths = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink-950/50 p-4 sm:items-center">
+    <div className="sheet-shell fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink-950/50 p-4 sm:items-center">
       <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative z-10 w-full animate-fade-up rounded-2xl bg-white shadow-2xl',
+          'sheet-panel relative z-10 w-full animate-fade-up rounded-2xl bg-white shadow-2xl',
           widths[size],
         )}
       >
@@ -349,9 +349,9 @@ export function Modal({
             </svg>
           </button>
         </div>
-        <div className="max-h-[70vh] overflow-y-auto px-5 py-4 scrollbar-thin">{children}</div>
+        <div className="sheet-body max-h-[70vh] overflow-y-auto px-5 py-4 scrollbar-thin">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-ink-200 bg-ink-50 px-5 py-3.5">
+          <div className="sheet-footer flex flex-wrap items-center justify-end gap-2 border-t border-ink-200 bg-ink-50 px-5 py-3.5">
             {footer}
           </div>
         )}
@@ -531,10 +531,16 @@ export function Tabs<T extends string>({
 /* Table                                                               */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Below 768px each row becomes a card and each cell a label/value line —
+ * see the `table.responsive` rules in globals.css. Pass `label` on every
+ * <Td> so the card has something to name the value, and `primary` on the
+ * one or two cells that should lead the card.
+ */
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('w-full overflow-x-auto scrollbar-thin', className)}>
-      <table className="w-full min-w-[640px] border-collapse text-sm">{children}</table>
+    <div className={cn('w-full md:overflow-x-auto md:scrollbar-thin', className)}>
+      <table className="responsive w-full border-collapse text-sm md:min-w-[640px]">{children}</table>
     </div>
   );
 }
@@ -552,8 +558,32 @@ export function Th({ children, className }: { children?: ReactNode; className?: 
   );
 }
 
-export function Td({ children, className }: { children?: ReactNode; className?: string }) {
-  return <td className={cn('border-b border-ink-100 px-4 py-3 text-ink-800', className)}>{children}</td>;
+export function Td({
+  children,
+  className,
+  label,
+  primary,
+  hideOnMobile,
+}: {
+  children?: ReactNode;
+  className?: string;
+  /** Column name, shown beside the value once the row becomes a card. */
+  label?: string;
+  /** Leads the card at full width, without a label. */
+  primary?: boolean;
+  /** Dropped from the card to keep it scannable. */
+  hideOnMobile?: boolean;
+}) {
+  return (
+    <td
+      data-label={label}
+      data-primary={primary ? '' : undefined}
+      data-hide-sm={hideOnMobile ? '' : undefined}
+      className={cn('border-b border-ink-100 px-4 py-3 text-ink-800', className)}
+    >
+      {children}
+    </td>
+  );
 }
 
 /* ------------------------------------------------------------------ */

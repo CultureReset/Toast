@@ -82,7 +82,7 @@ export default function FloorPage() {
         }
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {counts.map((entry) => (
           <div key={entry.status} className="card p-3.5">
             <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">

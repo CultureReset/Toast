@@ -81,7 +81,7 @@ export default function ReportsPage() {
         actions={<RangePicker value={range} onChange={setRange} />}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {!overview ? (
           Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28" />)
         ) : (
@@ -172,16 +172,16 @@ export default function ReportsPage() {
               <tbody>
                 {productMix.map((row) => (
                   <tr key={`${row.menuItemId}-${row.name}`} className="transition-colors hover:bg-ink-50">
-                    <Td className="font-semibold text-ink-950">{row.name}</Td>
-                    <Td className="text-[13px] text-ink-500">{row.group}</Td>
-                    <Td className="text-right">{formatNumber(row.quantity)}</Td>
-                    <Td className="text-right font-bold text-ink-950">{formatCurrency(row.salesCents)}</Td>
-                    <Td className="text-right text-ink-500">{formatCurrency(row.costCents)}</Td>
-                    <Td className="text-right">
+                    <Td primary label="Item" className="font-semibold text-ink-950">{row.name}</Td>
+                    <Td label="Group" className="text-[13px] text-ink-500">{row.group}</Td>
+                    <Td label="Qty" className="text-right">{formatNumber(row.quantity)}</Td>
+                    <Td label="Sales" className="text-right font-bold text-ink-950">{formatCurrency(row.salesCents)}</Td>
+                    <Td label="Cost" className="text-right text-ink-500">{formatCurrency(row.costCents)}</Td>
+                    <Td label="Margin" className="text-right">
                       <span className="font-semibold">{formatCurrency(row.marginCents)}</span>
                       <span className="ml-1.5 text-[12px] text-ink-500">{row.marginPercent}%</span>
                     </Td>
-                    <Td className="text-right">
+                    <Td label="Mix" className="text-right">
                       <div className="flex items-center justify-end gap-2">
                         <div className="h-1.5 w-16 overflow-hidden rounded-full bg-ink-100">
                           <div
@@ -202,7 +202,7 @@ export default function ReportsPage() {
 
       {tab === 'labor' && (
         <>
-          <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
             <StatTile label="Hours worked" value={String(labor?.totals.hours ?? 0)} />
             <StatTile label="Labor cost" value={formatCurrency(labor?.totals.laborCostCents)} />
             <StatTile label="Sales" value={formatCurrency(labor?.totals.salesCents)} />
@@ -232,11 +232,11 @@ export default function ReportsPage() {
                 <tbody>
                   {labor.employees.map((row) => (
                     <tr key={row.userId} className="transition-colors hover:bg-ink-50">
-                      <Td className="font-semibold text-ink-950">{row.name}</Td>
-                      <Td className="text-right">{row.hours}</Td>
-                      <Td className="text-right">{formatCurrency(row.laborCostCents)}</Td>
-                      <Td className="text-right">{formatCurrency(row.tipsCents)}</Td>
-                      <Td className="text-right font-semibold">
+                      <Td primary label="Employee" className="font-semibold text-ink-950">{row.name}</Td>
+                      <Td label="Hours" className="text-right">{row.hours}</Td>
+                      <Td label="Labor cost" className="text-right">{formatCurrency(row.laborCostCents)}</Td>
+                      <Td label="Declared tips" className="text-right">{formatCurrency(row.tipsCents)}</Td>
+                      <Td label="Effective rate" className="text-right font-semibold">
                         {row.hours > 0
                           ? `${formatCurrency(Math.round((row.laborCostCents + row.tipsCents) / row.hours))}/hr`
                           : '—'}
@@ -272,13 +272,13 @@ export default function ReportsPage() {
               <tbody>
                 {servers.map((row) => (
                   <tr key={row.serverId ?? row.name} className="transition-colors hover:bg-ink-50">
-                    <Td className="font-semibold text-ink-950">{row.name}</Td>
-                    <Td className="text-right">{formatNumber(row.checks)}</Td>
-                    <Td className="text-right">{formatNumber(row.guests)}</Td>
-                    <Td className="text-right font-bold text-ink-950">{formatCurrency(row.salesCents)}</Td>
-                    <Td className="text-right">{formatCurrency(row.averageCheckCents)}</Td>
-                    <Td className="text-right">{formatCurrency(row.tipsCents)}</Td>
-                    <Td className="text-right">
+                    <Td primary label="Server" className="font-semibold text-ink-950">{row.name}</Td>
+                    <Td label="Checks" className="text-right">{formatNumber(row.checks)}</Td>
+                    <Td label="Guests" className="text-right">{formatNumber(row.guests)}</Td>
+                    <Td label="Sales" className="text-right font-bold text-ink-950">{formatCurrency(row.salesCents)}</Td>
+                    <Td label="Average check" className="text-right">{formatCurrency(row.averageCheckCents)}</Td>
+                    <Td label="Tips" className="text-right">{formatCurrency(row.tipsCents)}</Td>
+                    <Td label="Tip %" className="text-right">
                       {row.salesCents > 0 ? `${Math.round((row.tipsCents / row.salesCents) * 100)}%` : '—'}
                     </Td>
                   </tr>

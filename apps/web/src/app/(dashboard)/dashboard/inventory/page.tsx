@@ -83,7 +83,7 @@ export default function InventoryPage() {
         }
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatTile label="Items tracked" value={formatNumber(summary?.itemCount)} icon={<Icon.Box size={18} />} />
         <StatTile
           label="Low stock"
@@ -150,18 +150,18 @@ export default function InventoryPage() {
                   const state = stockState(item);
                   return (
                     <tr key={item.id} className="transition-colors hover:bg-ink-50">
-                      <Td>
+                      <Td primary label="Item">
                         <span className="block text-[13px] font-bold text-ink-950">{item.name}</span>
                         <span className="block text-[12px] text-ink-500">per {item.unit}</span>
                       </Td>
-                      <Td className="text-[13px]">{item.vendor?.name ?? '—'}</Td>
-                      <Td className="text-right text-[13px] font-semibold">{item.quantityOnHand}</Td>
-                      <Td className="text-right text-[13px] text-ink-500">{item.parLevel}</Td>
-                      <Td className="text-right text-[13px]">{formatCurrency(item.unitCostCents)}</Td>
-                      <Td className="text-right text-[13px] font-bold text-ink-950">
+                      <Td label="Vendor" className="text-[13px]">{item.vendor?.name ?? '—'}</Td>
+                      <Td label="On hand" className="text-right text-[13px] font-semibold">{item.quantityOnHand}</Td>
+                      <Td label="Par" className="text-right text-[13px] text-ink-500">{item.parLevel}</Td>
+                      <Td label="Unit cost" className="text-right text-[13px]">{formatCurrency(item.unitCostCents)}</Td>
+                      <Td label="Value" className="text-right text-[13px] font-bold text-ink-950">
                         {formatCurrency(Math.round(item.quantityOnHand * item.unitCostCents))}
                       </Td>
-                      <Td><Badge tone={state.tone}>{state.label}</Badge></Td>
+                      <Td label="Status"><Badge tone={state.tone}>{state.label}</Badge></Td>
                       {canManage && (
                         <Td className="text-right">
                           <div className="flex justify-end gap-1">
@@ -209,11 +209,11 @@ export default function InventoryPage() {
               <tbody>
                 {vendors.map((vendor) => (
                   <tr key={vendor.id} className="transition-colors hover:bg-ink-50">
-                    <Td className="font-bold text-ink-950">{vendor.name}</Td>
-                    <Td className="text-[13px]">{vendor.contactName ?? '—'}</Td>
-                    <Td className="text-[13px]">{vendor.email ?? '—'}</Td>
-                    <Td className="text-[13px]">{vendor.phone ?? '—'}</Td>
-                    <Td className="text-right text-[13px]">{vendor._count?.inventoryItems ?? 0}</Td>
+                    <Td primary label="Vendor" className="font-bold text-ink-950">{vendor.name}</Td>
+                    <Td label="Contact" className="text-[13px]">{vendor.contactName ?? '—'}</Td>
+                    <Td label="Email" className="text-[13px]">{vendor.email ?? '—'}</Td>
+                    <Td label="Phone" className="text-[13px]">{vendor.phone ?? '—'}</Td>
+                    <Td label="Items" className="text-right text-[13px]">{vendor._count?.inventoryItems ?? 0}</Td>
                   </tr>
                 ))}
               </tbody>

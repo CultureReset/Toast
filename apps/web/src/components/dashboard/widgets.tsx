@@ -26,13 +26,13 @@ export function StatTile({
   const up = (delta ?? 0) >= 0;
 
   return (
-    <div className="card p-4">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">{label}</p>
-        {icon && <span className="text-ink-300">{icon}</span>}
+    <div className="card p-3.5 sm:p-4">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[10.5px] font-bold uppercase tracking-wide text-ink-500 sm:text-[11px]">{label}</p>
+        {icon && <span className="hidden text-ink-300 sm:block">{icon}</span>}
       </div>
 
-      <p className="mt-2 text-[26px] font-extrabold leading-none tracking-tight text-ink-950">{value}</p>
+      <p className="mt-2 text-[20px] font-extrabold leading-none tracking-tight text-ink-950 sm:text-[26px]">{value}</p>
 
       <div className="mt-2 flex items-center gap-2">
         {delta !== undefined && delta !== null && (

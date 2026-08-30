@@ -368,9 +368,9 @@ function TaxesTab({
             <tbody>
               {settings.taxRates.map((tax) => (
                 <tr key={tax.id}>
-                  <Td className="font-semibold text-ink-950">{tax.name}</Td>
-                  <Td className="text-right">{tax.ratePercent}%</Td>
-                  <Td>{tax.isDefault && <Badge tone="flame">Default</Badge>}</Td>
+                  <Td primary label="Name" className="font-semibold text-ink-950">{tax.name}</Td>
+                  <Td label="Rate" className="text-right">{tax.ratePercent}%</Td>
+                  <Td label="Default">{tax.isDefault && <Badge tone="flame">Default</Badge>}</Td>
                   {canManage && (
                     <Td className="text-right">
                       <Button
@@ -410,12 +410,12 @@ function TaxesTab({
             <tbody>
               {settings.serviceCharges.map((charge) => (
                 <tr key={charge.id}>
-                  <Td className="font-semibold text-ink-950">{charge.name}</Td>
-                  <Td className="text-right">
+                  <Td primary label="Name" className="font-semibold text-ink-950">{charge.name}</Td>
+                  <Td label="Amount" className="text-right">
                     {charge.percent != null ? `${charge.percent}%` : formatCurrency(charge.amountCents ?? 0)}
                   </Td>
-                  <Td>{charge.isGratuity ? <Badge tone="info">Gratuity</Badge> : <Badge>Fee</Badge>}</Td>
-                  <Td>
+                  <Td label="Type">{charge.isGratuity ? <Badge tone="info">Gratuity</Badge> : <Badge>Fee</Badge>}</Td>
+                  <Td label="Status">
                     <Badge tone={charge.isActive ? 'success' : 'neutral'}>
                       {charge.isActive ? 'Active' : 'Off'}
                     </Badge>
@@ -522,18 +522,18 @@ function DiscountsTab({
             <tbody>
               {settings.discounts.map((discount) => (
                 <tr key={discount.id} className="transition-colors hover:bg-ink-50">
-                  <Td>
+                  <Td primary label="Name">
                     <span className="block font-semibold text-ink-950">{discount.name}</span>
                     {discount.requiresManager && (
                       <span className="block text-[12px] text-ink-500">Manager approval required</span>
                     )}
                   </Td>
-                  <Td className="font-mono text-[12px]">{discount.code ?? '—'}</Td>
-                  <Td className="text-right font-semibold">
+                  <Td label="Code" className="font-mono text-[12px]">{discount.code ?? '—'}</Td>
+                  <Td label="Amount" className="text-right font-semibold">
                     {discount.type === 'PERCENT' ? `${discount.amount}%` : formatCurrency(discount.amount)}
                   </Td>
-                  <Td className="text-[13px]">{humanize(discount.scope)}</Td>
-                  <Td>
+                  <Td label="Scope" className="text-[13px]">{humanize(discount.scope)}</Td>
+                  <Td label="Status">
                     <Badge tone={discount.isActive ? 'success' : 'neutral'}>
                       {discount.isActive ? 'Active' : 'Off'}
                     </Badge>

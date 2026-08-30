@@ -80,7 +80,7 @@ export default function MarketingPage() {
         }
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatTile label="Messages sent" value={formatNumber(totals.sent)} icon={<Icon.Mail size={18} />} />
         <StatTile
           label="Open rate"
@@ -135,17 +135,17 @@ export default function MarketingPage() {
               <tbody>
                 {campaigns.map((campaign) => (
                   <tr key={campaign.id} className="transition-colors hover:bg-ink-50">
-                    <Td>
+                    <Td primary label="Campaign">
                       <span className="block text-[13px] font-bold text-ink-950">{campaign.name}</span>
                       {campaign.subject && (
                         <span className="block truncate text-[12px] text-ink-500">{campaign.subject}</span>
                       )}
                     </Td>
-                    <Td className="text-[13px]">{campaign.channel}</Td>
-                    <Td className="text-[13px]">{humanize(campaign.audience)}</Td>
-                    <Td><Badge tone={statusTone(campaign.status)}>{humanize(campaign.status)}</Badge></Td>
-                    <Td className="text-right text-[13px]">{formatNumber(campaign.recipients)}</Td>
-                    <Td className="text-right text-[13px]">
+                    <Td label="Channel" className="text-[13px]">{campaign.channel}</Td>
+                    <Td label="Audience" className="text-[13px]">{humanize(campaign.audience)}</Td>
+                    <Td label="Status"><Badge tone={statusTone(campaign.status)}>{humanize(campaign.status)}</Badge></Td>
+                    <Td label="Sent" className="text-right text-[13px]">{formatNumber(campaign.recipients)}</Td>
+                    <Td label="Opens" className="text-right text-[13px]">
                       {formatNumber(campaign.opens)}
                       {campaign.recipients > 0 && (
                         <span className="ml-1 text-[12px] text-ink-500">
@@ -153,7 +153,7 @@ export default function MarketingPage() {
                         </span>
                       )}
                     </Td>
-                    <Td className="text-right text-[13px] font-bold text-ink-950">
+                    <Td label="Revenue" className="text-right text-[13px] font-bold text-ink-950">
                       {formatCurrency(campaign.revenueCents)}
                     </Td>
                     <Td className="text-right">
@@ -204,20 +204,20 @@ export default function MarketingPage() {
               <tbody>
                 {giftCards.map((card) => (
                   <tr key={card.id} className="transition-colors hover:bg-ink-50">
-                    <Td className="font-mono text-[12px] font-bold text-ink-950">{card.code}</Td>
-                    <Td className="text-[13px]">
+                    <Td primary label="Code" className="font-mono text-[12px] font-bold text-ink-950">{card.code}</Td>
+                    <Td label="Guest" className="text-[13px]">
                       {card.customer ? `${card.customer.firstName} ${card.customer.lastName}` : '—'}
                     </Td>
-                    <Td className="text-right text-[13px] font-bold text-ink-950">
+                    <Td label="Balance" className="text-right text-[13px] font-bold text-ink-950">
                       {formatCurrency(card.balanceCents)}
                     </Td>
-                    <Td className="text-right text-[13px] text-ink-500">{formatCurrency(card.initialCents)}</Td>
-                    <Td>
+                    <Td label="Issued for" className="text-right text-[13px] text-ink-500">{formatCurrency(card.initialCents)}</Td>
+                    <Td label="Status">
                       <Badge tone={card.balanceCents > 0 ? 'success' : 'neutral'}>
                         {card.balanceCents > 0 ? 'Active' : 'Spent'}
                       </Badge>
                     </Td>
-                    <Td className="whitespace-nowrap text-[12px] text-ink-500">{formatDate(card.createdAt)}</Td>
+                    <Td label="Created" className="whitespace-nowrap text-[12px] text-ink-500">{formatDate(card.createdAt)}</Td>
                   </tr>
                 ))}
               </tbody>

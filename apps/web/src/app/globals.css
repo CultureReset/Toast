@@ -117,3 +117,132 @@ h1, h2, h3, h4 {
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Mobile                                                              */
+/* The dashboard is a web app on a phone, not a desktop page scaled    */
+/* down. These rules carry the desktop patterns across.                */
+/* ------------------------------------------------------------------ */
+
+/* Every interactive element clears the 44px touch minimum. */
+@media (pointer: coarse) {
+  button, a[role='button'], [role='switch'], select, input[type='checkbox'] {
+    min-height: 44px;
+  }
+  button.compact-touch { min-height: 36px; }
+}
+
+/* Bottom bars and pinned actions clear the home indicator. */
+.safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+.safe-bottom-only { padding-bottom: env(safe-area-inset-bottom); }
+
+/*
+ * Tables become cards under 768px.
+ *
+ * A horizontally scrolling table on a phone is a failure, not an
+ * adaptation. Each row becomes a card; each cell becomes a label/value
+ * row using the `label` passed to <Td>. Cells marked `primary` lose the
+ * label and lead the card, so the identifier and the headline number
+ * read first.
+ */
+@media (max-width: 767px) {
+  table.responsive,
+  table.responsive tbody,
+  table.responsive tr,
+  table.responsive td {
+    display: block;
+    width: 100%;
+  }
+
+  table.responsive { min-width: 0; }
+  table.responsive thead { display: none; }
+
+  table.responsive tr {
+    border: 1px solid var(--color-ink-200);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    padding: 12px 14px;
+    background: #fff;
+  }
+
+  table.responsive td {
+    border: 0;
+    padding: 3px 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: right;
+  }
+
+  table.responsive td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  /* Primary cells lead the card at full width with no label. */
+  table.responsive td[data-primary] {
+    display: block;
+    text-align: left;
+    padding: 0 0 6px;
+    font-size: 15px;
+  }
+  table.responsive td[data-primary]::before { content: none; }
+
+  /* A cell with no label (action columns) sits full width at the end. */
+  table.responsive td:not([data-label]):not([data-primary]) {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 8px;
+  }
+  table.responsive td:not([data-label]):not([data-primary])::before { content: none; }
+
+  /* Cells explicitly hidden on small screens. */
+  table.responsive td[data-hide-sm] { display: none; }
+}
+
+/* Modals become bottom sheets on a phone — reachable by thumb. */
+@media (max-width: 639px) {
+  .sheet-shell {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .sheet-panel {
+    max-width: none !important;
+    border-radius: 18px 18px 0 0 !important;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    animation: sheet-up .22s cubic-bezier(.32, .72, 0, 1) both;
+  }
+  .sheet-body { max-height: none !important; flex: 1 1 auto; }
+  .sheet-footer {
+    padding-bottom: max(0.875rem, env(safe-area-inset-bottom)) !important;
+  }
+  /* A grab handle reads as a sheet rather than a stuck dialog. */
+  .sheet-panel::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-ink-300);
+  }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+/* Inputs at 16px on touch, so iOS does not zoom the viewport on focus. */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
+}

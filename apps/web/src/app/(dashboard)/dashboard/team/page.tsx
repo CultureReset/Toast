@@ -155,7 +155,7 @@ function StaffTab({ canManage }: { canManage: boolean }) {
               <tbody>
                 {rows.map((member) => (
                   <tr key={member.id} className="transition-colors hover:bg-ink-50">
-                    <Td>
+                    <Td primary label="Name">
                       <div className="flex items-center gap-2.5">
                         <Avatar name={`${member.firstName} ${member.lastName}`} src={member.avatarUrl} size={32} />
                         <div className="min-w-0">
@@ -166,17 +166,17 @@ function StaffTab({ canManage }: { canManage: boolean }) {
                         </div>
                       </div>
                     </Td>
-                    <Td><Badge tone={ROLE_TONE[member.role]}>{humanize(member.role)}</Badge></Td>
-                    <Td className="text-[13px]">{member.jobTitle ?? '—'}</Td>
-                    <Td className="text-right text-[13px]">
+                    <Td label="Role"><Badge tone={ROLE_TONE[member.role]}>{humanize(member.role)}</Badge></Td>
+                    <Td label="Job title" className="text-[13px]">{member.jobTitle ?? '—'}</Td>
+                    <Td label="Rate" className="text-right text-[13px]">
                       {member.hourlyRateCents ? `${formatCurrency(member.hourlyRateCents)}/hr` : '—'}
                     </Td>
-                    <Td>
+                    <Td label="Status">
                       <Badge tone={member.isActive ? 'success' : 'neutral'}>
                         {member.isActive ? 'Active' : 'Inactive'}
                       </Badge>
                     </Td>
-                    <Td className="whitespace-nowrap text-[12px] text-ink-500">
+                    <Td label="Last sign-in" className="whitespace-nowrap text-[12px] text-ink-500">
                       {member.lastLoginAt ? formatDate(member.lastLoginAt, 'datetime') : 'Never'}
                     </Td>
                     {canManage && (
@@ -422,7 +422,7 @@ function TimeClockTab({ canManage }: { canManage: boolean }) {
 
   return (
     <>
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatTile label="On shift now" value={String(data?.totals.onShift ?? 0)} icon={<Icon.Clock size={18} />} />
         <StatTile label="Hours" value={String(data?.totals.hours ?? 0)} icon={<Icon.Clock size={18} />} />
         <StatTile
@@ -470,7 +470,7 @@ function TimeClockTab({ canManage }: { canManage: boolean }) {
             <tbody>
               {data.entries.map((entry) => (
                 <tr key={entry.id} className="transition-colors hover:bg-ink-50">
-                  <Td>
+                  <Td primary label="Employee">
                     <div className="flex items-center gap-2.5">
                       <Avatar name={`${entry.user.firstName} ${entry.user.lastName}`} src={entry.user.avatarUrl} size={30} />
                       <span className="text-[13px] font-bold text-ink-950">
@@ -478,18 +478,18 @@ function TimeClockTab({ canManage }: { canManage: boolean }) {
                       </span>
                     </div>
                   </Td>
-                  <Td className="text-[13px]">{entry.jobTitle ?? '—'}</Td>
-                  <Td className="whitespace-nowrap text-[13px]">{formatDate(entry.clockInAt, 'datetime')}</Td>
-                  <Td className="whitespace-nowrap text-[13px]">
+                  <Td label="Job" className="text-[13px]">{entry.jobTitle ?? '—'}</Td>
+                  <Td label="Clock in" className="whitespace-nowrap text-[13px]">{formatDate(entry.clockInAt, 'datetime')}</Td>
+                  <Td label="Clock out" className="whitespace-nowrap text-[13px]">
                     {entry.clockOutAt ? (
                       formatDate(entry.clockOutAt, 'datetime')
                     ) : (
                       <Badge tone="success">On shift</Badge>
                     )}
                   </Td>
-                  <Td className="text-right text-[13px] font-semibold">{entry.hours}</Td>
-                  <Td className="text-right text-[13px]">{formatCurrency(entry.laborCostCents)}</Td>
-                  <Td className="text-right text-[13px]">{formatCurrency(entry.declaredTipsCents)}</Td>
+                  <Td label="Hours" className="text-right text-[13px] font-semibold">{entry.hours}</Td>
+                  <Td label="Labor cost" className="text-right text-[13px]">{formatCurrency(entry.laborCostCents)}</Td>
+                  <Td label="Tips" className="text-right text-[13px]">{formatCurrency(entry.declaredTipsCents)}</Td>
                   {canManage && (
                     <Td className="text-right">
                       {!entry.clockOutAt && (

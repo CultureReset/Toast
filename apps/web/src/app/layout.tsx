@@ -22,6 +22,9 @@ export const viewport: Viewport = {
   themeColor: '#ff4c00',
   width: 'device-width',
   initialScale: 1,
+  // The dashboard pins a bottom bar, so the page has to reach under the
+  // home indicator and pad itself back out with the safe-area inset.
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

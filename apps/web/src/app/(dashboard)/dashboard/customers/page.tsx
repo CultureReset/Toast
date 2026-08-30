@@ -99,7 +99,7 @@ export default function CustomersPage() {
         }
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatTile label="Total guests" value={formatNumber(stats?.total)} icon={<Icon.Users size={18} />} />
         <StatTile
           label="Repeat rate"
@@ -173,7 +173,7 @@ export default function CustomersPage() {
                     onClick={() => setDetailId(customer.id)}
                     className="cursor-pointer transition-colors hover:bg-ink-50"
                   >
-                    <Td>
+                    <Td primary label="Guest">
                       <div className="flex items-center gap-2.5">
                         <Avatar name={`${customer.firstName} ${customer.lastName}`} size={32} />
                         <span className="text-[13px] font-bold text-ink-950">
@@ -181,19 +181,19 @@ export default function CustomersPage() {
                         </span>
                       </div>
                     </Td>
-                    <Td>
+                    <Td label="Contact">
                       <span className="block truncate text-[13px]">{customer.email ?? '—'}</span>
                       <span className="block text-[12px] text-ink-500">{customer.phone ?? ''}</span>
                     </Td>
-                    <Td className="text-right text-[13px] font-semibold">{customer.visitCount}</Td>
-                    <Td className="text-right text-[13px] font-bold text-ink-950">
+                    <Td label="Visits" className="text-right text-[13px] font-semibold">{customer.visitCount}</Td>
+                    <Td label="Lifetime spend" className="text-right text-[13px] font-bold text-ink-950">
                       {formatCurrency(customer.totalSpentCents)}
                     </Td>
-                    <Td className="text-right text-[13px]">{formatNumber(customer.loyaltyPoints)}</Td>
-                    <Td className="whitespace-nowrap text-[12px] text-ink-500">
+                    <Td label="Points" className="text-right text-[13px]">{formatNumber(customer.loyaltyPoints)}</Td>
+                    <Td label="Last visit" className="whitespace-nowrap text-[12px] text-ink-500">
                       {customer.lastVisitAt ? formatDate(customer.lastVisitAt) : 'Never'}
                     </Td>
-                    <Td>
+                    <Td label="Marketing">
                       <Badge tone={customer.marketingOptIn ? 'success' : 'neutral'}>
                         {customer.marketingOptIn ? 'Opted in' : 'No'}
                       </Badge>

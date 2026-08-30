@@ -58,6 +58,17 @@ const RANK: Record<Role, number> = {
   OWNER: 0, ADMIN: 1, MANAGER: 2, SERVER: 3, BARTENDER: 3, CASHIER: 3, KITCHEN: 4, READ_ONLY: 5,
 };
 
+/**
+ * The four destinations that earn a permanent slot within thumb reach on a
+ * phone. Everything else lives behind "More", which opens the full drawer.
+ */
+const TABS: NavItem[] = [
+  { href: '/dashboard', label: 'Home', icon: <Icon.Home size={21} /> },
+  { href: '/dashboard/orders', label: 'Orders', icon: <Icon.Receipt size={21} /> },
+  { href: '/dashboard/kitchen', label: 'Kitchen', icon: <Icon.Fire size={21} /> },
+  { href: '/dashboard/menus', label: 'Menus', icon: <Icon.Book size={21} /> },
+];
+
 export function DashboardShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -175,14 +186,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <div className="lg:pl-60">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-ink-200 bg-white px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <button
-              className="rounded-lg p-2 text-ink-700 hover:bg-ink-100 lg:hidden"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open navigation"
-            >
-              <Icon.Menu size={20} />
-            </button>
-
             {/* Location switcher */}
             <div className="relative">
               <button
@@ -287,8 +290,44 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="p-4 sm:p-6">{children}</main>
+        <main className="p-4 pb-24 sm:p-6 lg:pb-6">{children}</main>
       </div>
+
+      {/* Bottom tab bar — phones only. A left rail is a desktop idiom. */}
+      <nav
+        className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex border-t border-ink-200 bg-white pt-1 lg:hidden"
+        aria-label="Primary"
+      >
+        {TABS.map((tab) => {
+          const active =
+            tab.href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(tab.href);
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              aria-current={active ? 'page' : undefined}
+              className={cn(
+                'flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[10px] font-bold transition-colors',
+                active ? 'text-flame-600' : 'text-ink-500',
+              )}
+            >
+              {tab.icon}
+              {tab.label}
+            </Link>
+          );
+        })}
+        <button
+          onClick={() => setSidebarOpen(true)}
+          aria-expanded={sidebarOpen}
+          className={cn(
+            'flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[10px] font-bold transition-colors',
+            sidebarOpen ? 'text-flame-600' : 'text-ink-500',
+          )}
+        >
+          <Icon.Grid size={21} />
+          More
+        </button>
+      </nav>
     </div>
   );
 }
@@ -305,11 +344,15 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-[24px] leading-tight">{title}</h1>
-        {description && <p className="mt-1 text-[14px] text-ink-500">{description}</p>}
+      <div className="min-w-0">
+        <h1 className="text-[22px] leading-tight sm:text-[24px]">{title}</h1>
+        {description && <p className="mt-1 text-[13.5px] text-ink-500 sm:text-[14px]">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

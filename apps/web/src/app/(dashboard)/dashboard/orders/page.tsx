@@ -161,11 +161,11 @@ function OrdersView() {
                     onClick={() => setSelected(order)}
                     className="cursor-pointer transition-colors hover:bg-ink-50"
                   >
-                    <Td>
+                    <Td primary label="Order">
                       <span className="font-bold text-ink-950">#{order.orderNumber}</span>
                       {order.table && <span className="ml-1.5 text-[12px] text-ink-500">T{order.table.name}</span>}
                     </Td>
-                    <Td>
+                    <Td label="Guest">
                       <span className="block truncate">
                         {order.customer
                           ? `${order.customer.firstName} ${order.customer.lastName}`
@@ -175,18 +175,18 @@ function OrdersView() {
                         {order.guestCount} {order.guestCount === 1 ? 'guest' : 'guests'}
                       </span>
                     </Td>
-                    <Td>
+                    <Td label="Channel">
                       <span className="block text-[13px]">{humanize(order.channel)}</span>
                       <span className="block text-[12px] text-ink-500">{humanize(order.type)}</span>
                     </Td>
-                    <Td>
+                    <Td label="Status">
                       <Badge tone={statusTone(order.status)}>{humanize(order.status)}</Badge>
                     </Td>
-                    <Td className="text-[13px]">
+                    <Td label="Server" className="text-[13px]">
                       {order.server ? `${order.server.firstName} ${order.server.lastName[0]}.` : '—'}
                     </Td>
-                    <Td className="text-right font-bold text-ink-950">{formatCurrency(order.totalCents)}</Td>
-                    <Td className="whitespace-nowrap text-[12px] text-ink-500">{timeAgo(order.openedAt)}</Td>
+                    <Td label="Total" className="text-right font-bold text-ink-950">{formatCurrency(order.totalCents)}</Td>
+                    <Td label="Opened" className="whitespace-nowrap text-[12px] text-ink-500">{timeAgo(order.openedAt)}</Td>
                   </tr>
                 ))}
               </tbody>

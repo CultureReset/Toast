@@ -89,7 +89,7 @@ export default function PaymentsPage() {
         actions={<RangePicker value={range} onChange={(v) => { setRange(v); setPage(1); }} />}
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatTile label="Collected" value={formatCurrency(totals.amount)} icon={<Icon.Card size={18} />} />
         <StatTile label="Tips" value={formatCurrency(totals.tips)} icon={<Icon.Sparkle size={18} />} />
         <StatTile label="Refunded" value={formatCurrency(totals.refunds)} icon={<Icon.Refresh size={18} />} />
@@ -136,8 +136,8 @@ export default function PaymentsPage() {
               <tbody>
                 {rows.map((payment) => (
                   <tr key={payment.id} className="transition-colors hover:bg-ink-50">
-                    <Td className="font-mono text-[12px] text-ink-600">{payment.reference}</Td>
-                    <Td>
+                    <Td primary label="Reference" className="font-mono text-[12px] text-ink-600">{payment.reference}</Td>
+                    <Td label="Order">
                       {payment.order ? (
                         <>
                           <span className="block text-[13px] font-bold text-ink-950">
@@ -151,7 +151,7 @@ export default function PaymentsPage() {
                         '—'
                       )}
                     </Td>
-                    <Td>
+                    <Td label="Tender">
                       <span className="block text-[13px]">{humanize(payment.method)}</span>
                       {payment.cardLast4 && (
                         <span className="block text-[12px] text-ink-500">
@@ -159,8 +159,8 @@ export default function PaymentsPage() {
                         </span>
                       )}
                     </Td>
-                    <Td><Badge tone={statusTone(payment.status)}>{humanize(payment.status)}</Badge></Td>
-                    <Td className="text-right font-bold text-ink-950">
+                    <Td label="Status"><Badge tone={statusTone(payment.status)}>{humanize(payment.status)}</Badge></Td>
+                    <Td label="Amount" className="text-right font-bold text-ink-950">
                       {formatCurrency(payment.amountCents)}
                       {payment.refundedCents > 0 && (
                         <span className="block text-[12px] font-medium text-danger-600">
@@ -168,8 +168,8 @@ export default function PaymentsPage() {
                         </span>
                       )}
                     </Td>
-                    <Td className="text-right text-[13px]">{formatCurrency(payment.tipCents)}</Td>
-                    <Td className="whitespace-nowrap text-[12px] text-ink-500">
+                    <Td label="Tip" className="text-right text-[13px]">{formatCurrency(payment.tipCents)}</Td>
+                    <Td label="Processed" className="whitespace-nowrap text-[12px] text-ink-500">
                       {formatDate(payment.processedAt, 'datetime')}
                     </Td>
                     {canRefund && (

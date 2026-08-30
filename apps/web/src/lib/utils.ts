@@ -56,13 +56,20 @@ export function initials(firstName?: string | null, lastName?: string | null) {
   return `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase() || '?';
 }
 
-/** Turns SCREAMING_SNAKE enum values into "Screaming snake". */
+/** Words that are acronyms in this domain and must not be title-cased. */
+const ACRONYMS = new Set(['POS', 'KDS', 'SMS', 'ID', 'PLU', 'SKU', 'QSR', 'PIN', 'COGS', 'API']);
+
+/** Turns SCREAMING_SNAKE enum values into "Screaming snake", keeping acronyms. */
 export function humanize(value: string | null | undefined) {
   if (!value) return '—';
   return value
-    .toLowerCase()
     .split('_')
-    .map((word, i) => (i === 0 ? word[0].toUpperCase() + word.slice(1) : word))
+    .map((word, i) => {
+      const upper = word.toUpperCase();
+      if (ACRONYMS.has(upper)) return upper;
+      const lower = word.toLowerCase();
+      return i === 0 ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower;
+    })
     .join(' ');
 }
 
