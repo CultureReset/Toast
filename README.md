@@ -1,120 +1,66 @@
-# Toast
+# toast
 
-The whole platform in one repository: the web app, the API server, and the
-database. Multi-tenant — every business is an organisation with its own
-locations, staff, menus and sales, and a person only ever sees the locations
-they have been granted access to.
+A restaurant point-of-sale and management platform: marketing site, staff dashboard, and guest online ordering, for many restaurants at once.
 
-```
-toast/
-  apps/
-    web/          Next.js 15 — marketing site, auth, operator dashboard, guest ordering
-    server/       Express + TypeScript — the API
-  packages/
-    database/     Prisma schema, migrations, seed, and the shared client
-  docker-compose.yml
-```
+## What it is
 
-The database is its own package on purpose: it is the only code that talks to
-PostgreSQL. Application code imports `@toast/database` and never reaches for
-`@prisma/client` directly, so there is exactly one connection pool and the
-storage layer stays swappable.
+A self-contained rebuild of the kind of product the commercial "Toast" restaurant platform offers
+(this repo is an independent lookalike, not connected to that company). Each business is an
+"organisation" with locations, staff, menus and sales, and a person only sees the locations they
+have been granted access to. It does not take real card payments and does not send email.
 
----
+## How it works
 
-## Quick start
+- Monorepo using npm workspaces: `apps/web`, `apps/server`, `packages/database`.
+- `apps/server` (Express + TypeScript): entry `src/server.ts` and `src/app.ts`; `src/routes/index.ts`
+  mounts `/auth`, `/restaurants`, `/team`, `/menus`, `/orders`, `/payments`, `/customers`, `/floor`,
+  `/labor`, `/inventory`, `/reports`, `/settings`, `/marketing`, `/devices`, `/storefront`, `/leads`
+  (modules in `src/modules/*`). Middleware covers JWT auth, role checks, per-location scoping, rate limits
+  and zod validation. Order pricing is in `modules/orders/order.service.ts`. Tests use vitest and supertest.
+- `apps/web` (Next.js 15): marketing pages in `src/app/(marketing)`, sign-in and sign-up in `(auth)`,
+  the operator dashboard in `(dashboard)`, and guest ordering at `src/app/order/[slug]`.
+  The API client is `src/lib/api.ts`.
+- `packages/database`: the Prisma schema (38 models), one init migration, and a seed script that creates a
+  demo restaurant with 90 days of orders. It is the only code that talks to PostgreSQL 16 (via `docker-compose.yml`).
+- Card payments are recorded as ledger entries only; there is no payment gateway or mail client in `apps/server/src`.
+
+## Run it
+
+Not executed while writing this README. From the repo's own scripts:
 
 ```bash
-cp apps/server/.env.example apps/server/.env      # set DATABASE_URL and the JWT secrets
-cp apps/server/.env packages/database/.env        # Prisma reads DATABASE_URL from here
-cp apps/web/.env.example apps/web/.env.local      # point NEXT_PUBLIC_API_URL at the server
-
-npm run db:up        # PostgreSQL 16 on :5432 via Docker
-npm run setup        # install, generate the Prisma client, build the database package
-npm run db:migrate   # create the schema
-npm run db:seed      # demo business with 90 days of orders
-
-npm run dev          # web on :3000, server on :4000
+cp apps/server/.env.example apps/server/.env
+cp apps/server/.env packages/database/.env
+cp apps/web/.env.example apps/web/.env.local
+npm run db:up        # PostgreSQL via Docker
+npm run setup
+npm run db:migrate
+npm run db:seed
+npm run dev          # web :3000, server :4000
 ```
 
-### Demo accounts
+Server env var names: `NODE_ENV`, `PORT`, `API_URL`, `WEB_URL`, `CORS_ORIGINS`, `DATABASE_URL`,
+`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_TTL`, `JWT_REFRESH_TTL`, `BCRYPT_ROUNDS`,
+`RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`, `AUTH_RATE_LIMIT_MAX`, `AUTH_IP_RATE_LIMIT_MAX`.
+Web: `NEXT_PUBLIC_API_URL`. Other commands: `npm test`, `npm run typecheck`, `npm run build`, `npm run db:reset`.
 
-| Email | Password | Role |
-|---|---|---|
-| `owner@harborandvine.com` | `Toast1234` | Owner |
-| `maya@harborandvine.com` | `Toast1234` | Admin |
-| `andre@harborandvine.com` | `Toast1234` | Manager |
-| `priya@harborandvine.com` | `Toast1234` | Server |
-| `nour@harborandvine.com` | `Toast1234` | Kitchen |
+## Status
 
-POS quick-login PINs: `1111` (owner), `1234` (Maya), `3456` (Priya).
+Stalled: a substantial, coherent Aug 2026 rebuild with no payment gateway, no email, and no link to any other repo.
 
----
+## Where it fits
 
-## Multi-tenancy
-
-```
-Organisation  ─┬─ Restaurant (location) ─┬─ Menus, floor plan, taxes, orders, staff schedule
-               │                         └─ Membership (user + role at this location)
-               ├─ Restaurant (location) …
-               ├─ Guests, gift cards, loyalty  ← shared across the whole organisation
-               └─ Users
+```mermaid
+flowchart LR
+  G[Guest] -->|/order/slug| W["apps/web (Next.js)"]
+  S[Staff] --> W
+  W -->|NEXT_PUBLIC_API_URL| A["apps/server (Express API)"]
+  A --> D["packages/database (Prisma)"]
+  D --> P[(PostgreSQL 16)]
 ```
 
-Every request that touches location data passes through `resolveRestaurant`,
-which resolves the active location from the route, the `X-Restaurant-Id` header
-or the caller's sole membership — and **verifies membership before any query
-runs**. Handlers then scope on `req.restaurantId`. One business can never read
-another's data, and the header is a convenience rather than a trust boundary.
+## Related repos
 
-Roles rank `OWNER > ADMIN > MANAGER > {SERVER, BARTENDER, CASHIER} > KITCHEN >
-READ_ONLY`. The web app mirrors the same ranking so it hides actions the API
-would reject.
-
----
-
-## Scripts
-
-| Command | What it does |
-|---|---|
-| `npm run setup` | Install, generate the Prisma client, build the database package |
-| `npm run dev` | Run web and server together |
-| `npm run dev:web` / `dev:server` | Run one of them |
-| `npm run build` | Build database → server → web, in order |
-| `npm run typecheck` | Typecheck every workspace |
-| `npm test` | Run every workspace's tests |
-| `npm run db:up` / `db:down` | Start and stop PostgreSQL |
-| `npm run db:migrate` | Create and apply a migration |
-| `npm run db:seed` | Seed demo data |
-| `npm run db:reset` | Drop, re-migrate, re-seed |
-| `npm run db:studio` | Browse the data |
-
----
-
-## Where things live
-
-| Looking for | Path |
-|---|---|
-| Marketing site | `apps/web/src/app/(marketing)` |
-| Login, signup, password reset | `apps/web/src/app/(auth)` |
-| Operator dashboard | `apps/web/src/app/(dashboard)/dashboard` |
-| Guest ordering page | `apps/web/src/app/order/[slug]` |
-| UI kit | `apps/web/src/components/ui` |
-| API routes | `apps/server/src/modules/<domain>` |
-| Auth, RBAC, tenancy | `apps/server/src/middleware` |
-| Order pricing engine | `apps/server/src/modules/orders/order.service.ts` |
-| Schema | `packages/database/prisma/schema.prisma` |
-| Seed and starter menus | `packages/database/prisma/seed.ts`, `packages/database/src/starter-config.ts` |
-
----
-
-## Before going live
-
-1. Set real `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` — the server refuses to
-   boot without them when `NODE_ENV=production`.
-2. Set `CORS_ORIGINS` to your web origin.
-3. Run `npm run db:deploy`, not `db:migrate`.
-4. Card payments are recorded as ledger entries, not authorisations. Wire a real
-   gateway into `apps/server/src/modules/payments` and the guest checkout.
-5. Password-reset tokens are generated and stored but not emailed — connect a
-   mail transport in `apps/server/src/modules/auth/auth.service.ts`.
+- `menu-builder`: overlaps conceptually (menus and specials); no shared files.
+- `google-business`: written in the same style and period; a different product.
+- `the-ghost-ai-` (branch `claude/redhat-model-hardware-sales-iejnvo`): its status notes name Toast as a possible POS connector target; this repo is not that connector.
